@@ -34,6 +34,8 @@ extern "C"
 	FX_BOOL FX_Robot_Kine_IK(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para);
 	FX_BOOL FX_Robot_Kine_IK_NSP(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para);
 	////////////////////////////////////////////////////////////////////////////////////////////////
+	FX_BOOL FX_Robot_Kine_CheckIKResult(FX_INT32L RobotSerial, FX_DOUBLE joints[7], Matrix4 target_tcp, FX_DOUBLE pos_tol, FX_DOUBLE rot_tol);
+	////////////////////////////////////////////////////////////////////////////////////////////////
 	/////Motion Planning - Cartisian space
 	FX_BOOL FX_Robot_CalEndXYZABC(Vect6 Start_XYZABC, Vect3 Pos_offset, FX_INT32L RotType, Vect3 Angle_Param, Vect6 End_XYZABC);
 	FX_BOOL FX_Robot_PLN_MOVL(FX_INT32L RobotSerial, Vect6 Start_XYZABC, Vect6 End_XYZABC, Vect7 Ref_Joints, FX_DOUBLE Vel, FX_DOUBLE ACC, FX_INT32L Freq, FX_CHAR *OutPutPath);

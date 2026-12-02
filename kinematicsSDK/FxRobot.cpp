@@ -12,6 +12,9 @@
 #define FX_LOG_INFO(format) printf(format)
 FX_BOOL FX_LOG_TAG = FX_TRUE;
 
+#define FX_IK_CHECK_POS_TOL 0.1
+#define FX_IK_CHECK_ROT_TOL 1.0e-2
+
 FX_VOID PRINT44(FX_DOUBLE matrix[4][4])
 {
 	FX_INT32L i, j;
@@ -277,7 +280,7 @@ FX_BOOL FX_Init_Robot_Kine_Pilot_SRS(FX_INT32L RobotSerial, FX_DOUBLE DH[8][4])
 	SPC->Ang1 = FX_ATan2(D, L2) * FXARM_R2D;
 	SPC->Ang2 = FX_ATan2(D, L3) * FXARM_R2D;
 	SPC->Angt = 180.0 - SPC->Ang1 - SPC->Ang2;
-	SPC->m_J4_Bound = -SPC->Ang1;
+	SPC->m_J4_Bound = -(SPC->Ang1 + SPC->Ang2);
 
 	SPC->cart_len = SPC->L1 + SPC->L2;
 
@@ -1730,12 +1733,6 @@ FX_BOOL FX_InvKine_Pilot(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 		}
 		else
 		{
-			// J4 = 0
-			if (FX_Fabs(Jv3[0]) < 0.01 || FX_Fabs(Jv3[1]) < 0.01)
-			{
-				J4zero_Tag = FX_TRUE;
-			}
-
 			if (-1 == j4type1)
 			{
 				JV4_A = Jv3[0];
@@ -2023,274 +2020,6 @@ FX_BOOL FX_InvKine_Pilot(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 		FX_BOOL J567_DEG_TAG_A = FX_FALSE;
 		FX_BOOL J567_DEG_TAG_B = FX_FALSE;
 
-		// handle J4 = 0 case
-		if (J4zero_Tag)
-		{
-			Vect3 vect123_z = {0};
-			Vect3 vect123_x = {0};
-			Vect3 vect123_y = {0};
-			Vect3 vect567_z = {0};
-			Vect3 vect567_x = {0};
-			Vect3 vect567_y = {0};
-
-			FX_DOUBLE la = 0.0;
-			FX_DOUBLE lb = 0.0;
-			FX_DOUBLE lc = 0.0;
-			FX_DOUBLE t1 = 0.0;
-			FX_DOUBLE anga = 0.0;
-			FX_DOUBLE angb = 0.0;
-			FX_DOUBLE pt[2] = {0};
-			///////////////////////////////////////
-			la = SPC->L1;
-			lb = SPC->L2;
-			lc = ablen;
-			t1 = lc * lc + la * la - lb * lb;
-			anga = FX_ACOS(t1 / (2.0 * lc * la)) * FXARM_R2D;
-			angb = 180 - anga - ang;
-
-			anga = FX_Fabs(anga);
-			angb = FX_Fabs(angb);
-			{
-				FX_DOUBLE v1x = 0.0;
-				FX_DOUBLE v1y = 0.0;
-				FX_DOUBLE v2x = 0.0;
-				FX_DOUBLE v2y = 0.0;
-				FX_SIN_COS_DEG(anga, &v1y, &v1x);
-				FX_SIN_COS_DEG(180 - angb, &v2y, &v2x);
-				/////  pt is axis_cross_eblow
-				if (FX_SolveTrange2D(ablen, v1x, v1y, v2x, v2y, pt) == FX_FALSE)
-				{
-					pt[0] = FX_COS_DEG(SPC->Ang1) * SPC->L1;
-					pt[1] = FX_COS_DEG(SPC->Ang2) * SPC->L2;
-				}
-			}
-
-			Core[0] = pa[0] + va2b_norm[0] * pt[0];
-			Core[1] = pa[1] + va2b_norm[1] * pt[0];
-			Core[2] = pa[2] + va2b_norm[2] * pt[0];
-
-			vect123_z[0] = va2b_norm[0] * pt[0];
-			vect123_z[1] = va2b_norm[1] * pt[0];
-			vect123_z[2] = va2b_norm[2] * pt[0];
-
-			FX_VectNorm(vect123_z);
-			FX_VectCross(vect123_z, ref_vx, vect123_y);
-			FX_VectNorm(vect123_y);
-			FX_VectCross(vect123_y, vect123_z, vect123_x);
-			FX_VectNorm(vect123_x);
-
-			vect567_z[0] = pb[0] - Core[0];
-			vect567_z[1] = pb[1] - Core[1];
-			vect567_z[2] = pb[2] - Core[2];
-
-			FX_VectNorm(vect567_z);
-			FX_VectCross(vect567_z, ref_vx, vect567_y);
-			FX_VectNorm(vect567_y);
-			FX_VectCross(vect567_y, vect567_z, vect567_x);
-			FX_VectNorm(vect567_x);
-
-			for (i = 0; i < 3; i++)
-			{
-				B_M123[i][0] = vect123_x[i];
-				B_M123[i][1] = vect123_y[i];
-				B_M123[i][2] = vect123_z[i];
-
-				B_M567[i][0] = vect567_x[i];
-				B_M567[i][1] = vect567_y[i];
-				B_M567[i][2] = vect567_z[i];
-			}
-
-			{ // solve 123
-				Vect3 solve123 = {0};
-				if (FX_Matrix2ZYZ(B_M123, solve123) == FX_TRUE)
-				{
-					J123_DEG_TAG_B = FX_FALSE;
-					FX_DOUBLE j1_a = solve123[0];
-					FX_DOUBLE j2_a = -solve123[1];
-					FX_DOUBLE j3_a = solve123[2];
-
-					FX_DOUBLE j1_b = j1_a + 180;
-					FX_DOUBLE j2_b = -j2_a;
-					FX_DOUBLE j3_b = j3_a + 180;
-
-					FX_DOUBLE err1;
-					FX_DOUBLE err2;
-
-					result_num_b = 2;
-
-					err1 = FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[0], &j1_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[1], &j2_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[2], &j3_a);
-					err2 = FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[0], &j1_b) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[1], &j2_b) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[2], &j3_b);
-
-					solve_para->m_OutPut_AllJoint[result_num][0] = j1_a;
-					solve_para->m_OutPut_AllJoint[result_num][1] = j2_a;
-					solve_para->m_OutPut_AllJoint[result_num][2] = j3_a;
-
-					solve_para->m_OutPut_AllJoint[result_num + 1][0] = j1_b;
-					solve_para->m_OutPut_AllJoint[result_num + 1][1] = j2_b;
-					solve_para->m_OutPut_AllJoint[result_num + 1][2] = j3_b;
-
-					min_B_123[0] = j1_a;
-					min_B_123[1] = j2_a;
-					min_B_123[2] = j3_a;
-					min_err123_B = err1;
-					if (min_err123_B > err2)
-					{
-						min_B_123[0] = j1_b;
-						min_B_123[1] = j2_b;
-						min_B_123[2] = j3_b;
-						min_err123_B = err2;
-					}
-				}
-				else
-				{
-					J123_DEG_TAG_B = FX_TRUE;
-					FX_DOUBLE j1_a = solve_para->m_Input_IK_RefJoint[0];
-					FX_DOUBLE j2_a = -solve123[1];
-					FX_DOUBLE j3_a = solve123[2] - j1_a;
-					FX_DOUBLE err1;
-
-					err1 = FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[0], &j1_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[1], &j2_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[2], &j3_a);
-					min_B_123[0] = j1_a;
-					min_B_123[1] = j2_a;
-					min_B_123[2] = j3_a;
-					min_err123_B = err1;
-
-					result_num_b = 1;
-
-					solve_para->m_OutPut_AllJoint[result_num][0] = j1_a;
-					solve_para->m_OutPut_AllJoint[result_num][1] = j2_a;
-					solve_para->m_OutPut_AllJoint[result_num][2] = j3_a;
-				}
-			}
-
-			{ // solve 456
-				Vect3 solve567 = {0};
-				Matrix3 B_M567_inv = {{0}};
-				Matrix3 B_M567_tran = {{0}};
-				for (i = 0; i < 3; i++)
-				{
-					for (j = 0; j < 3; j++)
-					{
-						B_M567_inv[i][j] = B_M567[j][i];
-					}
-				}
-				FX_MMM33(B_M567_inv, flange, B_M567_tran);
-				if (SPC->m_IsCross == FX_FALSE)
-				{
-					if (FX_Matrix2ZYZ(B_M567_tran, solve567) == FX_TRUE)
-					{
-						J567_DEG_TAG_B = FX_FALSE;
-						FX_DOUBLE j5_a = solve567[0];
-						FX_DOUBLE j6_a = -solve567[1];
-						FX_DOUBLE j7_a = solve567[2];
-
-						FX_DOUBLE j5_b = j5_a + 180;
-						FX_DOUBLE j6_b = -j6_a;
-						FX_DOUBLE j7_b = j7_a + 180;
-
-						FX_DOUBLE err1;
-						FX_DOUBLE err2;
-
-						result_num_b *= 2;
-
-						err1 = FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[4], &j5_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[5], &j6_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[6], &j7_a);
-						err2 = FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[4], &j5_b) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[5], &j6_b) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[6], &j7_b);
-
-						if (result_num_b == 2)
-						{
-							solve_para->m_OutPut_AllJoint[result_num + 1][0] = solve_para->m_OutPut_AllJoint[result_num][0];
-							solve_para->m_OutPut_AllJoint[result_num + 1][1] = solve_para->m_OutPut_AllJoint[result_num][1];
-							solve_para->m_OutPut_AllJoint[result_num + 1][2] = solve_para->m_OutPut_AllJoint[result_num][2];
-
-							solve_para->m_OutPut_AllJoint[result_num][4] = j5_a;
-							solve_para->m_OutPut_AllJoint[result_num][5] = j6_a;
-							solve_para->m_OutPut_AllJoint[result_num][6] = j7_a;
-
-							solve_para->m_OutPut_AllJoint[result_num + 1][4] = j5_b;
-							solve_para->m_OutPut_AllJoint[result_num + 1][5] = j6_b;
-							solve_para->m_OutPut_AllJoint[result_num + 1][6] = j7_b;
-						}
-						else
-						{
-							for (i = 0; i < 2; i++)
-							{
-								solve_para->m_OutPut_AllJoint[i + result_num + 2][0] = solve_para->m_OutPut_AllJoint[i + result_num][0];
-								solve_para->m_OutPut_AllJoint[i + result_num + 2][1] = solve_para->m_OutPut_AllJoint[i + result_num][1];
-								solve_para->m_OutPut_AllJoint[i + result_num + 2][2] = solve_para->m_OutPut_AllJoint[i + result_num][2];
-
-								solve_para->m_OutPut_AllJoint[2 * i + result_num][4] = j5_a;
-								solve_para->m_OutPut_AllJoint[2 * i + result_num][5] = j6_a;
-								solve_para->m_OutPut_AllJoint[2 * i + result_num][6] = j7_a;
-
-								solve_para->m_OutPut_AllJoint[2 * i + result_num + 1][4] = j5_b;
-								solve_para->m_OutPut_AllJoint[2 * i + result_num + 1][5] = j6_b;
-								solve_para->m_OutPut_AllJoint[2 * i + result_num + 1][6] = j7_b;
-							}
-						}
-
-						min_B_567[0] = j5_a;
-						min_B_567[1] = j6_a;
-						min_B_567[2] = j7_a;
-						min_err567_B = err1;
-						if (min_err567_B > err2)
-						{
-							min_B_567[0] = j5_b;
-							min_B_567[1] = j6_b;
-							min_B_567[2] = j7_b;
-							min_err567_B = err2;
-						}
-					}
-					else
-					{
-						J567_DEG_TAG_B = FX_TRUE;
-						FX_DOUBLE j5_a = solve_para->m_Input_IK_RefJoint[4];
-						FX_DOUBLE j6_a = -solve567[1];
-						FX_DOUBLE j7_a = solve567[2] - j5_a;
-						FX_DOUBLE err1;
-
-						err1 = FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[0], &j5_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[1], &j6_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[2], &j7_a);
-						min_B_567[0] = j5_a;
-						min_B_567[1] = j6_a;
-						min_B_567[2] = j7_a;
-						min_err567_B = err1;
-
-						for (i = 0; i < result_num_b; i++)
-						{
-							solve_para->m_OutPut_AllJoint[i + result_num][4] = j5_a;
-							solve_para->m_OutPut_AllJoint[i + result_num][5] = j6_a;
-							solve_para->m_OutPut_AllJoint[i + result_num][6] = j7_a;
-						}
-					}
-				}
-				else
-				{
-					J567_DEG_TAG_B = FX_FALSE;
-					FX_Matrix2ZYX(B_M567_tran, solve567);
-					FX_DOUBLE j5_a = solve567[0];
-					FX_DOUBLE j6_a = -solve567[1];
-					FX_DOUBLE j7_a = solve567[2];
-					FX_DOUBLE err1;
-					err1 = FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[4], &j5_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[5], &j6_a) + FX_MinDif_Circle(solve_para->m_Input_IK_RefJoint[6], &j7_a);
-
-					min_B_567[0] = j5_a;
-					min_B_567[1] = j6_a;
-					min_B_567[2] = j7_a;
-					min_err567_B = err1;
-
-					for (i = 0; i < result_num_b; i++)
-					{
-						solve_para->m_OutPut_AllJoint[i + result_num][4] = j5_a;
-						solve_para->m_OutPut_AllJoint[i + result_num][5] = j6_a;
-						solve_para->m_OutPut_AllJoint[i + result_num][6] = j7_a;
-					}
-				}
-			}
-			for (i = 0; i < result_num_b; i++)
-			{
-				solve_para->m_OutPut_AllJoint[i + result_num][3] = JV4_B;
-			}
-		}
-
 		if (!J4zero_Tag) /// solve A Case
 		{
 			Vect3 vect123_z = {0};
@@ -2315,6 +2044,11 @@ FX_BOOL FX_InvKine_Pilot(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 			anga = FX_ACOS(t1 / (2.0 * lc * la)) * FXARM_R2D;
 			angb = 180 - anga - ang;
 
+			// if(FX_Fabs(JV4_A) < 0.01)
+			// {
+			// 	anga = FX_Fabs(anga);
+			// 	angb = FX_Fabs(angb);
+			// }
 			anga += SPC->Ang1;
 			angb += SPC->Ang2;
 
@@ -2615,9 +2349,14 @@ FX_BOOL FX_InvKine_Pilot(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 			anga = FX_ACOS(t1 / (2.0 * lc * la)) * FXARM_R2D;
 			angb = 180 - anga - ang;
 
+			// if(FX_Fabs(JV4_B) < 0.01)
+			// {
+			// 	anga = FX_Fabs(anga);
+			// 	angb = FX_Fabs(angb);
+			// }
 			anga -= SPC->Ang1;
 			angb -= SPC->Ang2;
-
+			
 			double neg_tag = 1.0;
 			if (anga < 0.001 && angb < 0.001)
 			{
@@ -3154,8 +2893,64 @@ FX_BOOL FX_InvKine_Pilot_CCS(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_p
 	return FX_TRUE;
 }
 
+FX_BOOL FX_Robot_Kine_CheckIKResult(FX_INT32L RobotSerial, FX_DOUBLE joints[7], Matrix4 target_tcp,
+									FX_DOUBLE pos_tol, FX_DOUBLE rot_tol)
+{
+	FX_Robot *pRobot;
+	FX_KineBase kine_backup;
+	Matrix4 pgos = {{0}};
+	FX_DOUBLE pos_err = 0.0;
+	FX_DOUBLE rot_err = 0.0;
+	FX_INT32L i = 0;
+	FX_INT32L j = 0;
+
+	if (RobotSerial < 0 || RobotSerial >= MAX_RUN_ROBOT_NUM)
+	{
+		if (FX_LOG_TAG)
+			FX_LOG_INFO("FX_Robot_Kine_CheckIKResult: invalid RobotSerial\n");
+		return FX_FALSE;
+	}
+	if (pos_tol <= 0.0 || rot_tol <= 0.0)
+	{
+		if (FX_LOG_TAG)
+			FX_LOG_INFO("FX_Robot_Kine_CheckIKResult: invalid tolerance\n");
+		return FX_FALSE;
+	}
+
+	pRobot = (FX_Robot *)&m_Robot[RobotSerial];
+
+	// backup m_KineBase
+	kine_backup = pRobot->m_KineBase;
+	if (FX_Robot_Kine_FK(RobotSerial, joints, pgos) == FX_FALSE)
+	{
+		pRobot->m_KineBase = kine_backup;
+		return FX_FALSE;
+	}
+	pRobot->m_KineBase = kine_backup;
+
+	for (i = 0; i < 3; i++)
+	{
+		FX_DOUBLE dp = pgos[i][3] - target_tcp[i][3];
+		pos_err += dp * dp;
+		for (j = 0; j < 3; j++)
+		{
+			FX_DOUBLE dr = pgos[i][j] - target_tcp[i][j];
+			rot_err += dr * dr;
+		}
+	}
+
+	if (!(pos_err <= pos_tol * pos_tol && rot_err <= rot_tol * rot_tol))
+	{
+		if (FX_LOG_TAG)
+			FX_LOG_INFO("FX_Robot_Kine_CheckIKResult: joints mismatch target TCP\n");
+		return FX_FALSE;
+	}
+	return FX_TRUE;
+}
+
 FX_BOOL FX_Robot_Kine_IK(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 {
+	FX_BOOL ret = FX_FALSE;
 	if (FX_LOG_TAG)
 		FX_LOG_INFO("[FxRobot - FX_Robot_Kine_IK]\n");
 	FX_Robot *pRobot;
@@ -3168,21 +2963,31 @@ FX_BOOL FX_Robot_Kine_IK(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 	pRobot = (FX_Robot *)&m_Robot[RobotSerial];
 	if (pRobot->m_RobotType == FX_ROBOT_TYPE_DL)
 	{
-		return FX_InvKine_DL(RobotSerial, solve_para);
+		ret = FX_InvKine_DL(RobotSerial, solve_para);
 	}
 	else if (pRobot->m_RobotType == FX_ROBOT_TYPE_PILOT_SRS)
 	{
-		return FX_InvKine_Pilot_SRS(RobotSerial, solve_para);
+		ret = FX_InvKine_Pilot_SRS(RobotSerial, solve_para);
 	}
 	else if (pRobot->m_RobotType == FX_ROBOT_TYPE_PILOT_CCS)
 	{
-		return FX_InvKine_Pilot_CCS(RobotSerial, solve_para);
+		ret = FX_InvKine_Pilot_CCS(RobotSerial, solve_para);
 	}
-	else
+
+	if (ret == FX_FALSE)
 	{
 		return FX_FALSE;
 	}
-	return FX_FALSE;
+
+	if (FX_Robot_Kine_CheckIKResult(RobotSerial, solve_para->m_Output_RetJoint, solve_para->m_Input_IK_TargetTCP,
+									FX_IK_CHECK_POS_TOL, FX_IK_CHECK_ROT_TOL) == FX_FALSE)
+	{
+		FX_LOG_INFO("FX_Robot_Kine_IK: output joints do not reach target TCP\n");
+		solve_para->m_Output_IsOutRange = FX_TRUE;
+		return FX_FALSE;
+	}
+
+	return FX_TRUE;
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
