@@ -42,6 +42,7 @@ MarvinPlatform APP 手动操作一遍
 | 我想…… | 首选接口 | 先看示例 | 详细文档 |
 |---|---|---|---|
 | 连接机器人、读状态 | `Marvin_Robot.connect` / `subscribe` | `DEMO_PYTHON/showcase_position.py` | [Python 控制](python_doc_contrl.md) |
+| 看懂订阅数据（`DCSS` 结构） | `subscribe` / `OnGetBuf` | `showcase_validate_get_dcss_data_from_user_inputCMD.py` | [DCSS 结构说明](DCSS_README.md) |
 | 关节位置控制 | `set_state(...,1)` + `set_joint_cmd_pose` | `showcase_position.py` | Python 控制 §12/§14/§17 |
 | 关节/笛卡尔阻抗 | `set_state(...,3)` + `set_impedance_type` + `set_joint_kd_params` | `showcase_torque_joint_impedance_arm_A.py`、`showcase_torque_cart_impedance_arm_A.py` | Python 控制 §13/§15 |
 | 恒力控制 | 力控模式 + `set_force_cmd` | `showcase_torque_force_impedance_arm_A.py` | Python 控制 §16 |
@@ -270,6 +271,7 @@ TJ_FX_ROBOT_CONTRL_SDK/
 ├── AI_GUIDE.md                # 给 AI / 代码生成工具的权威开发指南
 ├── AGENTS.md                  # 代码代理入口（指向 AI_GUIDE）
 ├── TROUBLESHOOTING.md         # 状态码、错误码、常见问题
+├── DCSS_README.md             # DCSS 通讯数据结构（C 结构体 / Python 字典）
 ├── c++_doc_contrl.md          # C++ 控制 SDK API
 ├── python_doc_contrl.md       # Python 控制 SDK API
 ├── c++_doc_kine.md            # C++ 计算 SDK API
@@ -366,7 +368,7 @@ g++ *.cpp -Wall -O2 -fPIC -shared -o libKine.so -lpthread -lrt
 
 - 真实存在的 API 清单（避免模型编造接口）；
 - 初始化 / 状态切换 / 规划执行的固定顺序；
-- `subscribe()` 返回字典的完整字段；
+- `subscribe()` 返回字典的完整字段（结构体与字典对照见 [DCSS_README.md](DCSS_README.md)）；
 - 安全约束、单位、常见反模式；
 - 任务 → 接口 → 示例的映射与验证清单。
 

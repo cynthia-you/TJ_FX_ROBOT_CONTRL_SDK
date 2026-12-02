@@ -9,110 +9,110 @@
 
 typedef enum
 {
-	ARM_STATE_IDLE = 0,		//////// 下伺服
-	ARM_STATE_POSITION = 1, //////// 位置跟随
-	ARM_STATE_PVT = 2,		//////// PVT
-	ARM_STATE_TORQ = 3,		//////// 扭矩
-	ARM_STATE_RELEASE = 4,	//////// 释放
+	ARM_STATE_IDLE = 0,					///* 下伺服 *///
+	ARM_STATE_POSITION = 1, 			///* 位置跟随 *///
+	ARM_STATE_PVT = 2,					///* PVT *///
+	ARM_STATE_TORQ = 3,					///* 扭矩 *///
+	ARM_STATE_RELEASE = 4,				///* 释放 *///
 
-	ARM_STATE_ERROR = 100,			   //////// 报错了，清错
-	ARM_STATE_TRANS_TO_POSITION = 101, //////// 正常，切换过程,但是如果一直是这个值就是切换失败.
-	ARM_STATE_TRANS_TO_PVT = 102,	   //////// 正常，切换过程,但是如果一直是这个值就是切换失败.
-	ARM_STATE_TRANS_TO_TORQ = 103,	   //////// 正常，切换过程,但是如果一直是这个值就是切换失败.
-	ARM_STATE_TRANS_TO_RELEASE = 104,  //////// 正常，切换过程,但是如果一直是这个值就是切换失败.
-	ARM_STATE_TRANS_TO_IDLE = 109,	   //////// 正常，切换过程,但是如果一直是这个值就是切换失败.
-} ArmState;
-
-typedef struct
-{
-	FX_INT32 m_CurState; ///* 当前状态 */ ArmState
-	FX_INT32 m_CmdState; ///* 指令状态 */ DCSSCmdType 0
-	FX_INT32 m_ERRCode;	 ///* 错误码   */
-} StateCtr;
+	ARM_STATE_ERROR = 100,			   	///* 错误，需清错 *///
+	ARM_STATE_TRANS_TO_POSITION = 101, 	///* 正常，切换过程,但是如果一直是这个值就是切换失败 *///
+	ARM_STATE_TRANS_TO_PVT = 102,	   	///* 正常，切换过程,但是如果一直是这个值就是切换失败 *///
+	ARM_STATE_TRANS_TO_TORQ = 103,	   	///* 正常，切换过程,但是如果一直是这个值就是切换失败 *///
+	ARM_STATE_TRANS_TO_RELEASE = 104,  	///* 正常，切换过程,但是如果一直是这个值就是切换失败 *///
+	ARM_STATE_TRANS_TO_IDLE = 109,	   	///* 正常，切换过程,但是如果一直是这个值就是切换失败 *///
+} ArmState; ///* 实时通讯数据：手臂状态数据 */
 
 typedef struct
 {
-	FX_INT32 m_OutFrameSerial;		  ///* 输出帧序号   0 -  1000000 取模*/
-	FX_FLOAT m_FB_Joint_Pos[7];		  ///* 反馈关节位置 */							0-6
-	FX_FLOAT m_FB_Joint_Vel[7];		  ///* 反馈关节速度 */							10-16
-	FX_FLOAT m_FB_Joint_PosE[7];	  ///* 反馈关节位置(外编) */						20-26
-	FX_FLOAT m_FB_Joint_Cmd[7];		  ///* 位置关节指令 */							30-36
-	FX_FLOAT m_FB_Joint_CToq[7];	  ///* 反馈关节电流 */							40-46
-	FX_FLOAT m_FB_Joint_SToq[7];	  ///* 反馈关节扭矩 */							50-56
-	FX_FLOAT m_FB_Joint_Them[7];	  ///* 反馈关节温度 */
-	FX_FLOAT m_EST_Joint_Firc[7];	  ///* 关节摩檫力估计值 */						60-66
-	FX_FLOAT m_EST_Joint_Firc_Dot[7]; ///* 关节力扰动估计值微分 */				70-76
-	FX_FLOAT m_EST_Joint_Force[7];	  ///* 关节力扰动估计值 */						80-86
-	FX_FLOAT m_EST_Cart_FN[6];		  ///* 末端扰动估计值 */							90-95
-	FX_UCHAR m_TipDI;				  // 末端按钮是否按下
-	FX_UCHAR m_LowSpdFlag;			  // 机器人停止运动标志， 可用于判断是否运动到位。
-	FX_CHAR m_pad[1];
-	FX_UCHAR m_TrajState; // 规划状态： 0: no traj; 1: receving; 2: recevied; >=3: running traj
-} RT_OUT;
+	FX_INT32 m_CurState; ///* 当前状态 */// 
+	FX_INT32 m_CmdState; ///* 指令状态 */// 
+	FX_INT32 m_ERRCode;	 ///* 手臂的错误码 *///
+} StateCtr; ///* 实时通讯数据：状态数据 *///
 
 typedef struct
 {
-	FX_INT32 m_RtInSwitch;		///* 实时输入开关 用户实时数据 进行开关设置 0 -  close rt_in ;1- open rt_in*/
-	FX_INT32 m_ImpType;			///* 阻抗类型:1关节阻抗 2 迪卡尔阻抗 3力控*/
-	FX_INT32 m_InFrameSerial;	///* 输入帧序号   0 -  1000000 取模*/
-	FX_INT16 m_FrameMissCnt;	///* 丢帧计数*/
-	FX_INT16 m_MaxFrameMissCnt; ///* 开 启 后 最 大 丢 帧 计 数 */
-
-	FX_INT32 m_SysCyc;			 ///* 0 -  1000000 */
-	FX_INT16 m_SysCycMissCnt;	 ///* 实 时 性  Miss 计 数*/
-	FX_INT16 m_MaxSysCycMissCnt; ///* 开 启 后 最 大 实 时 性Miss 计 数 */
-
-	FX_FLOAT m_ToolKine[6]; ///* 工 具 运 动 学 参 数 */ 1
-	FX_FLOAT m_ToolDyn[10]; ///* 工 具 动 力 学 参 数 */ 1
-
-	FX_FLOAT m_Joint_CMD_Pos[7]; ///* 关 节 位 置 指 令 */         7
-	FX_INT16 m_Joint_Vel_Ratio;	 ///* 关 节 速 度 限 制 百分比*/        2
-	FX_INT16 m_Joint_Acc_Ratio;	 ///* 关 节 加 速 度 限 制  百分比*/    2
-
-	FX_FLOAT m_Joint_K[7]; ///* 关节阻抗刚度K指令*///3
-	FX_FLOAT m_Joint_D[7]; ///* 关节阻抗阻尼D指令*///3
-
-	FX_INT32 m_DragSpType;	  ///* 拖动类型*///5
-	FX_FLOAT m_DragSpPara[6]; ///* 拖动参数类型*///5
-
-	FX_INT32 m_Cart_KD_Type; ///* 坐标阻抗类型*/
-	FX_FLOAT m_Cart_K[6];	 ///* 坐标阻抗刚度K指令*///4
-	FX_FLOAT m_Cart_D[6];	 ///* 坐标阻抗阻尼D指令*///4
-	FX_FLOAT m_Cart_KN;		 /// 4
-	FX_FLOAT m_Cart_DN;		 /// 4
-
-	FX_INT32 m_Force_FB_Type;  ///* 力控反馈源类型*/
-	FX_INT32 m_Force_Type;	   ///* 力控类型*///6
-	FX_FLOAT m_Force_Dir[6];   ///* 力控方向6维空间方向*///6
-	FX_FLOAT m_Force_PIDUL[7]; ///* 力控pid*///6
-	FX_FLOAT m_Force_AdjLmt;   ///* 允许调节最大范围*///6
-
-	FX_FLOAT m_Force_Cmd; ///* 力控指令*///8
-
-	FX_UCHAR m_SET_Tags[16];	///* 设置记录*///
-	FX_UCHAR m_Update_Tags[16]; ///* 更新记录 *///
-
-	FX_UCHAR m_PvtID;
-	FX_UCHAR m_PvtID_Update;
-	FX_UCHAR m_Pvt_RunID;	 // 0: no pvt file; 1~249: user ; 250: TOOL_CALIB.txt; 251: LEFT_ARM_CALIB.txt; 252: RIGHT_ARM_CALIB.txt
-	FX_UCHAR m_Pvt_RunState; // 0: idle; 1: loading ; 2: running; 3: error
-
-} RT_IN;
+	FX_INT32 m_OutFrameSerial;		  ///* 输出帧序号   0 -  1000000 取模（控制器1ms周期累加）*///
+	FX_FLOAT m_FB_Joint_Pos[7];		  ///* 反馈关节位置 *///						
+	FX_FLOAT m_FB_Joint_Vel[7];		  ///* 反馈关节速度 *///							
+	FX_FLOAT m_FB_Joint_PosE[7];	  ///* 反馈关节位置(外编) *///						20-26
+	FX_FLOAT m_FB_Joint_Cmd[7];		  ///* 位置关节指令 *///							30-36
+	FX_FLOAT m_FB_Joint_CToq[7];	  ///* 反馈关节电流 *///						40-46
+	FX_FLOAT m_FB_Joint_SToq[7];	  ///* 反馈关节扭矩 *///							50-56
+	FX_FLOAT m_FB_Joint_Them[7];	  ///* 反馈关节温度 *///
+	FX_FLOAT m_EST_Joint_Firc[7];	  ///* 反馈指定公有数据（OnSetUserSpcfData*接口指定类型）（原为关节摩檫力估计值） *///						60-66
+	FX_FLOAT m_EST_Joint_Firc_Dot[7]; ///* 反馈指定手臂数据（OnSetUserSpcfData*接口指定类型）（原为关节力扰动估计值微分） *///			70-76
+	FX_FLOAT m_EST_Joint_Force[7];	  ///* 关节力扰动估计值（轴外力） *///					80-86
+	FX_FLOAT m_EST_Cart_FN[6];		  ///* 反馈内部的状态（0~2：IMU的数据，3：PDO状态）（原为末端扰动估计值）*///							90-95
+	FX_UCHAR m_TipDI;				  ///* 末端拖动按钮是否按下 1：按下， 0：未按 *///
+	FX_UCHAR m_LowSpdFlag;			  ///* 机器人停止运动标志， 可用于判断是否运动到位 *///
+	FX_CHAR m_pad[1];                 ///* 反馈接口OnSetSendWaitResponse返回值的检查结果 *///
+	FX_UCHAR m_TrajState; 			  ///* 规划状态： 0:无规划任务; 1: 正在接收规划轨迹数据包; 2: 所有轨迹数据包接收完毕; >=3: 正在运行规划轨迹*/
+} RT_OUT; ///* 实时通讯数据：控制器返回的数据  *///
 
 typedef struct
 {
-	StateCtr m_State[2];
-	RT_IN m_In[2];
-	RT_OUT m_Out[2];
+	FX_INT32 m_RtInSwitch;			///* 已弃用（原为实时输入开关 用户实时数据 进行开关设置 0 -  close rt_in ;1- open rt_in） *///
+	FX_INT32 m_ImpType;				///* 阻抗类型: 1关节阻抗 2迪卡尔阻抗 3力控 *///
+	FX_INT32 m_InFrameSerial;		///* 已弃用（原为输入帧序号   0 -  1000000 取模） *///
+	FX_INT16 m_FrameMissCnt;		///* 已弃用（原为丢帧计数） *///
+	FX_INT16 m_MaxFrameMissCnt; 	///* 已弃用（原为开启后最大丢帧计数 ）*///
 
-	FX_CHAR m_ParaName[30];	  // section_name.param_name
-	FX_UCHAR m_ParaType;	  // 0: FX_INT32; 1: FX_DOUBLE; 2: FX_STRING
-	FX_UCHAR m_ParaIns;		  // DCSSCfgOperationType
-	FX_INT32 m_ParaValueI;	  // FX_INT32 value
-	FX_FLOAT m_ParaValueF;	  // FX_FLOAT value
-	FX_INT16 m_ParaCmdSerial; // from PC
-	FX_INT16 m_ParaRetSerial; // working: 0; finish: cmd serial; error cmd_serial + 100
-} DCSS;
+	FX_INT32 m_SysCyc;			 	///* 已弃用（原为0 - 1000000）*///
+	FX_INT16 m_SysCycMissCnt;	 	///* 已弃用（原为实时性Miss计数）*///
+	FX_INT16 m_MaxSysCycMissCnt; 	///* 已弃用（原为开启后最大实时性Miss计数）*///
+
+	FX_FLOAT m_ToolKine[6]; 		///* 工具运动学参数 */// 
+	FX_FLOAT m_ToolDyn[10]; 		///* 工具动力学参数 */// 
+
+	FX_FLOAT m_Joint_CMD_Pos[7]; 	///* 关节位置指令 *///    
+	FX_INT16 m_Joint_Vel_Ratio;	 	///* 关节速度限制百分比 *///     
+	FX_INT16 m_Joint_Acc_Ratio;	 	///* 关节加速度限制百分比 *///  
+
+	FX_FLOAT m_Joint_K[7]; 			///* 关节阻抗刚度K指令 *///
+	FX_FLOAT m_Joint_D[7]; 			///* 关节阻抗阻尼D指令 *///
+
+	FX_INT32 m_DragSpType;	  		///* 拖动类型 *///
+	FX_FLOAT m_DragSpPara[6]; 		///* 拖动参数类型 *///
+
+	FX_INT32 m_Cart_KD_Type; 		///* 坐标阻抗类型 *///
+	FX_FLOAT m_Cart_K[6];	 		///* 坐标阻抗刚度K指令 *///
+	FX_FLOAT m_Cart_D[6];	 		///* 坐标阻抗阻尼D指令 *///
+	FX_FLOAT m_Cart_KN;		 		///* 坐标阻抗零空间刚度K指令 *///
+	FX_FLOAT m_Cart_DN;		 		///* 坐标阻抗零空间阻尼D指令 *///
+
+	FX_INT32 m_Force_FB_Type; 		///* 力控反馈源类型 *///
+	FX_INT32 m_Force_Type;	  		///* 力控类型 *///
+	FX_FLOAT m_Force_Dir[6];  		///* 力控方向6维空间方向 *///
+	FX_FLOAT m_Force_PIDUL[7];		///* 力控pid *///
+	FX_FLOAT m_Force_AdjLmt;  		///* 允许调节最大范围 *///
+
+	FX_FLOAT m_Force_Cmd; 			///* 力控指令 *///
+
+	FX_UCHAR m_SET_Tags[16];		///* 设置记录 *///
+	FX_UCHAR m_Update_Tags[16]; 	///* 更新记录 *///
+
+	FX_UCHAR m_PvtID;       		///* 准备运行的PVT文件ID号 *///
+	FX_UCHAR m_PvtID_Update; 		///* 更新PVT运行文件ID *///
+	FX_UCHAR m_Pvt_RunID;	 		///* 正在运行的PVT文件ID号 *///
+	FX_UCHAR m_Pvt_RunState; 		///* PVT运行状态： 0: idle，1: 正在加载，2: 运行中，3: 报错 *///
+
+} RT_IN; ///* 实时通讯数据：用户输入的数据 *///
+
+typedef struct
+{
+	StateCtr m_State[2];  ///* 实时通讯数据：双臂状态数据 *///
+	RT_IN m_In[2];		  ///* 实时通讯数据：用户输入的数据 *///
+	RT_OUT m_Out[2];      ///* 实时通讯数据：控制器返回的数据 *///
+
+	FX_CHAR m_ParaName[30];	  ///* 参数名空间 *///
+	FX_UCHAR m_ParaType;	  ///* 参数类型 0: FX_INT32; 1: FX_DOUBLE; 2: FX_STRING *///
+	FX_UCHAR m_ParaIns;		  ///* 参数指令值 *///
+	FX_INT32 m_ParaValueI;	  ///* FX_INT32 值 *///
+	FX_FLOAT m_ParaValueF;	  ///* FX_FLOAT 值 *///
+	FX_INT16 m_ParaCmdSerial; ///* 参数指令序列号 *///
+	FX_INT16 m_ParaRetSerial; ///* 反馈校验值 *///
+} DCSS; ///* UDP通讯数据结构体  *///
 
 typedef struct
 {
