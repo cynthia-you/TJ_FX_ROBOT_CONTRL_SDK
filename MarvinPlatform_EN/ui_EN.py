@@ -1775,7 +1775,7 @@ class App:
         button_w = 10
         sensor_encoder_window = tk.Toplevel(self.root)
         sensor_encoder_window.title("Sensor and encoder functions")
-        sensor_encoder_window.geometry("800x400")
+        sensor_encoder_window.geometry("800x450")
         sensor_encoder_window.configure(bg="white")
         sensor_encoder_window.transient(self.root)
         sensor_encoder_window.resizable(True, True)
@@ -1893,6 +1893,10 @@ class App:
                                      command=lambda: self.clear_motor_error('A'))
         self.motor_btn_3.grid(row=0, column=5, padx=5)
 
+        self.motor_all_btn_1 = tk.Button(self.motor_frame_1, text="All axes zeroing(internal)", bg="#F0A35E",
+                                         command=lambda: self.clear_all_motor_as_zero('A'))
+        self.motor_all_btn_1.grid(row=1, column=3, columnspan=1, sticky="ew", padx=5, pady=(0, 5))
+
         '''right arm'''
         self.motor_frame_2 = tk.Frame(sensor_encoder_window, bg="white")
         self.motor_frame_2.pack(fill="x")
@@ -1923,6 +1927,10 @@ class App:
         self.motor_btn_31 = tk.Button(self.motor_frame_2, text="Encoder clearing error", bg="#7ED2B4",
                                       command=lambda: self.clear_motor_error('B'))
         self.motor_btn_31.grid(row=0, column=5, padx=5)
+
+        self.motor_all_btn_11 = tk.Button(self.motor_frame_2, text="All axes zeroing(internal)", bg="#F0A35E",
+                                          command=lambda: self.clear_all_motor_as_zero('B'))
+        self.motor_all_btn_11.grid(row=1, column=3, columnspan=1, sticky="ew", padx=5, pady=(0, 5))
 
     def system_update_dialog(self):
         button_w = 10
@@ -4708,6 +4716,39 @@ class App:
                 print('cancel')
         else:
             messagebox.showerror('Error', 'Please connect robot')
+
+    def clear_all_motor_as_zero(self, robot_id):
+        '''One-click zeroing of the internal encoders of all 7 axes on one arm'''
+        axis_mask = 0x7F  # All 7 axes
+        if not self.connected:
+            messagebox.showerror('Error', 'Please connect robot')
+            return
+
+        if robot_id == 'A':
+            state = self.result['states'][0]["cur_state"]
+            arm_name = 'left'
+            para_name = "RESETMOTENC0"
+        else:
+            state = self.result['states'][1]["cur_state"]
+            arm_name = 'right'
+            para_name = "RESETMOTENC1"
+
+        if state != 0:
+            messagebox.showerror(
+                'Error',
+                f'The {arm_name} arm must be in disable state before the motor encoders can be zeroed.')
+            return
+
+        result = messagebox.askokcancel(
+            "Confirm",
+            f"This will zero the internal encoders of ALL 7 axes on the {arm_name} arm "
+            f"(axis_mask = 0x{axis_mask:02X}). The robot will lose its origin. "
+            "Do you want to confirm the zeroing?")
+        if not result:
+            print('cancel')
+            return
+
+        robot.set_param(type='int', paraName=para_name, value=axis_mask)
 
     def clear_motorE_as_zero(self, robot_id):
         if self.connected:
