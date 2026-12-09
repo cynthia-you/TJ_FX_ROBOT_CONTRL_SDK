@@ -1510,7 +1510,22 @@ class Marvin_Robot:
         except Exception as e:
             print(f"reboot failed: {e}")
             return False
-        
+
+    def shutdown(self, sec: int):
+        '''控制器关机（需 SDK 版本 >= 100343009 且控制器版本 >= 100343036）
+
+        :param sec: 关机延时（单位：秒）
+        :return: bool
+        '''
+        try:
+            self.robot.OnSetShutdown.argtypes = [ctypes.c_int]
+            self.robot.OnSetShutdown.restype = c_bool
+            result = self.robot.OnSetShutdown(ctypes.c_int(sec))
+            return bool(result)
+        except Exception as e:
+            print(f"shutdown failed: {e}")
+            return False
+
     def stop_running(self, arm:str):
         """中止手臂运动，非急停，非idle
 
@@ -2835,7 +2850,22 @@ class Concise_Marvin_Robot:
         except Exception as e:
             print(f"reboot failed: {e}")
             return False
-        
+
+    def shutdown(self, sec: int):
+        '''控制器关机（需 SDK 版本 >= 100343009 且控制器版本 >= 100343036）
+
+        :param sec: 关机延时（单位：秒）
+        :return: bool
+        '''
+        try:
+            self.robot.OnSetShutdown.argtypes = [ctypes.c_int]
+            self.robot.OnSetShutdown.restype = c_bool
+            result = self.robot.OnSetShutdown(ctypes.c_int(sec))
+            return bool(result)
+        except Exception as e:
+            print(f"shutdown failed: {e}")
+            return False
+
     def stop_running(self, arm:str):
         """中止手臂运动，非急停，非idle
 

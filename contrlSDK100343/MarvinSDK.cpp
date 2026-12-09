@@ -3866,6 +3866,39 @@ bool OnSetReboot()
 	return true;
 }
 
+bool OnSetShutdown(int sec)
+{
+	if (SDK_VERSION < 100343009)
+	{
+		printf("[Error]: Shutdown api only supported by SDK100343009+\n");
+		return false;
+	}
+
+	char name1[30];
+	memset(name1, 0, 30);
+	sprintf(name1, "VERSION");
+	long ctrlSysVers = 0;
+
+	for (long ii=0;ii<5;ii++)
+	{
+		OnGetIntPara(name1, &ctrlSysVers);
+		printf("system version:%ld\n",ctrlSysVers);
+		SLEEP(10);
+	}
+	if (ctrlSysVers<100343036)
+	{
+		printf("[Error]:Shutdown api only supported by controller version>=100343036\n");
+		return false;
+	}
+
+	char name[30];
+	memset(name, 0, 30);
+	sprintf(name, "SHUTDN");
+	CRobot::OnSetIntPara(name, sec);
+	printf("[Marvin SDK]: Shutdown after %d\n", sec);
+	return true;
+}
+
 bool OnSetStopRunning(const char *arm)
 {
 	if (arm == NULL)

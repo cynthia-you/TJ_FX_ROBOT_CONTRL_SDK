@@ -558,7 +558,7 @@ tag, recv = robot.get_485_data('A', com=1)
 
 **生命周期 / 系统**
 `connect`, `release_robot`, `subscribe`, `check_error_and_clear`, `SDK_version`, `check_sdk_type_compat`,
-`update_SDK`, `download_sdk_log`, `get_robot_name`, `set_system_time`, `reboot`, `help`
+`update_SDK`, `download_sdk_log`, `get_robot_name`, `set_system_time`, `reboot`, `shutdown`, `help`
 
 **参数 / 日志**
 `get_param`, `set_param`, `save_para_file`, `log_switch`, `local_log_switch`
@@ -604,7 +604,7 @@ tag, recv = robot.get_485_data('A', com=1)
 `setPln_Cart_AB`, `stopPln_AB`, `send_pvt`, `run_pvt`, `set_joint_drag`, `set_cart_drag`,
 `exit_drag`, `set_tool`, `disable`, `clear_ch_data`, `get_ch_data`, `set_ch_data`,
 `get_tool_info`, `set_vel_est_step`, `get_robot_name`, `reset_6dof_force_sensor`,
-`set_system_time`, `reboot`, `stop_running`, `help`
+`set_system_time`, `reboot`, `shutdown`, `stop_running`, `help`
 
 ### 11.3 `Marvin_Kine`
 

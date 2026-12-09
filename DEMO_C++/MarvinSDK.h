@@ -219,6 +219,9 @@ extern "C"
 	// 软重启，仅控制板重启
 	bool OnSetReboot();
 
+	// 控制器关机
+	bool OnSetShutdown(int sec);
+
 	// 中止手臂运动，非急停，非idle
 	// arm: "A" "B" "AB" 三种字符是许可值
 	bool OnSetStopRunning(const char *arm);

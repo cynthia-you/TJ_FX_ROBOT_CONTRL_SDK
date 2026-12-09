@@ -73,7 +73,7 @@ robot.send_cmd()
 | PVT | `send_pvt_file`, `set_pvt_id` |
 | 采集 | `collect_data`, `stop_collect_data`, `save_collected_data_to_path`, `save_collected_data_as_csv_to_path` |
 | 末端通讯 | `set_485_data`, `get_485_data`, `clear_485_cache`, `set_user_specified_data` |
-| 文件/系统 | `send_file`, `receive_file`, `update_SDK`, `download_sdk_log`, `set_system_time`, `reboot`, `stop_running` |
+| 文件/系统 | `send_file`, `receive_file`, `update_SDK`, `download_sdk_log`, `set_system_time`, `reboot`, `shutdown`, `stop_running` |
 
 ### 4.2 `Concise_Marvin_Robot`（简明式）
 

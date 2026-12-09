@@ -198,6 +198,19 @@
         :param log_path: 日志下载到本机的绝对路
         '''
 
+    控制器重启：
+    reboot(self):
+        '''控制器重启
+        :return: bool
+        '''
+
+    控制器关机（需 SDK 版本 >= 100343009 且控制器版本 >= 100343036）：
+    shutdown(self, sec: int):
+        '''控制器关机
+        :param sec: 关机延时（单位：秒）
+        :return: bool
+        '''
+
 ### (4) 日志开关
     全局日志开， 日志信息将全部打印，包括1000HZ频率日志以及清空待发送数据缓冲区日志信息
     log_switch(flag:str)
@@ -1102,6 +1115,20 @@
         """设置指定手臂下使能/复位
 
         :param arm: 机械手臂ID "A" 或 "B"（单字符）
+        :return: bool 成功返回 True，失败返回 False
+        """
+
+## （19）控制器重启/关机
+    reboot(self) -> bool:
+        """控制器重启
+
+        :return: bool 成功返回 True，失败返回 False
+        """
+
+    shutdown(self, sec: int) -> bool:
+        """控制器关机（需 SDK 版本 >= 100343009 且控制器版本 >= 100343036）
+
+        :param sec: 关机延时（单位：秒）
         :return: bool 成功返回 True，失败返回 False
         """
 

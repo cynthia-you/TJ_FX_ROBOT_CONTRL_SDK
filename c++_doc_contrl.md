@@ -233,6 +233,17 @@ bool OnDownloadLog(char* local_path);
     获取系统日志，下载到本机绝对路径
 
 
+bool OnSetReboot();
+
+    软重启，仅控制板重启
+
+
+bool OnSetShutdown(int sec);
+
+    控制器关机，需 SDK 版本 >= 100343009 且控制器版本 >= 100343036
+    sec: 关机延时（单位：秒）
+
+
 ## （3）系统日志开关
 void OnLogOn();
 

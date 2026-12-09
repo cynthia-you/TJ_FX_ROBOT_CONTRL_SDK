@@ -1998,6 +1998,16 @@ class App:
                                            fg="#151513",
                                            font=("Arial", 10, "bold")).pack(side='left', expand=True)
 
+        state_a_frame3b = tk.Frame(hidden_window, bg="white")
+        state_a_frame3b.pack(fill="x", pady=5)
+        tk.Label(state_a_frame3b, text="Shutdown delay (s):", bg="white").pack(side='left', padx=(5, 5))
+        self.shutdown_delay_entry = tk.StringVar(value="0")
+        ttk.Entry(state_a_frame3b, textvariable=self.shutdown_delay_entry, width=8).pack(side='left', padx=5)
+        shutdown_a_button = tk.Button(state_a_frame3b, text="Shutdown", width=20,
+                                           command=self.shutdown_now, bg="#E57373",
+                                           fg="#151513",
+                                           font=("Arial", 10, "bold")).pack(side='left', expand=True)
+
 
 
         '''机器人IP配置'''
@@ -2576,12 +2586,35 @@ class App:
         if self.connected:
             result = messagebox.askokcancel("Confirm", "Controller system will reboot now")
             if result:
-               
+
                 tag1 = robot.reboot()
                 if tag1:
                     messagebox.showinfo('Success', 'The system will reboot now.')
                 else:
                     messagebox.showinfo('Error', 'System reboot failed, please try reboot again.')
+        else:
+            messagebox.showerror('Error', 'Please connect robot')
+
+    def shutdown_now(self):
+        if self.connected:
+            try:
+                delay = int(self.shutdown_delay_entry.get().strip())
+            except ValueError:
+                messagebox.showerror('Error', 'Shutdown delay must be an integer (seconds).')
+                return
+            if delay < 0:
+                messagebox.showerror('Error', 'Shutdown delay cannot be negative.')
+                return
+            result = messagebox.askokcancel(
+                "Confirm",
+                f"Controller system will shut down after {delay} second(s).\n"
+                "Make sure no robot motion is running. Continue?")
+            if result:
+                tag1 = robot.shutdown(delay)
+                if tag1:
+                    messagebox.showinfo('Success', f'The system will shut down after {delay} second(s).')
+                else:
+                    messagebox.showinfo('Error', 'System shutdown failed, please try again.')
         else:
             messagebox.showerror('Error', 'Please connect robot')
 
