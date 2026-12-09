@@ -4086,9 +4086,9 @@ FX_VOID FX_RotFixed_ZYZ(FX_DOUBLE z1_dgr, FX_DOUBLE y_dgr, FX_DOUBLE z2_dgr, Mat
 	FX_DOUBLE sa, ca;
 	FX_DOUBLE sb, cb;
 	FX_DOUBLE sr, cr;
-	FX_SIN_COS_DEG(z1_dgr, &sa, &ca);
+	FX_SIN_COS_DEG(z2_dgr, &sa, &ca);
 	FX_SIN_COS_DEG(y_dgr, &sb, &cb);
-	FX_SIN_COS_DEG(z2_dgr, &sr, &cr);
+	FX_SIN_COS_DEG(z1_dgr, &sr, &cr);
 
 	m[0][0] = ca * cb * cr - sa * sr;
 	m[0][1] = -ca * cb * sr - sa * cr;

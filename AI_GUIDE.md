@@ -363,6 +363,9 @@ data_a, pset_a, data_b, pset_b = kk_a.movL_synchronous(aspp)
 
 双臂同时开始（不保证同时结束）
   → setPln_joint_AB / setPln_Cart_AB
+
+轨迹平滑度要求高（尤其规划频率为 50 Hz）
+  → 整段下发 setPln_Cart / OnSetPlnCart_A/B，不要在上位机逐点下发
 ```
 
 ---
@@ -533,6 +536,8 @@ tag, recv = robot.get_485_data('A', com=1)
 | 用 `sleep` 代替到位判断 | 生产节拍不稳 | 订阅 `fb_joint_pos` / `low_speed_flag` |
 | 未设工具就切扭矩模式 | 切换失败（错误码 6/7） | 先 `set_tool` |
 | 同时运行 APP 和 SDK | 端口/数据冲突 | 只保留一个 |
+| 上位机逐点下发 50 Hz 规划点 | 定时/通讯抖动导致末端不平滑 | 整段下发 `setPln_Cart` / `OnSetPlnCart_A/B` |
+| 直接套用示例阻抗 K/D | 不同实机振荡或跟随滞后 | 现场整定，小刚度起步；精度优先用位置模式 |
 
 ---
 

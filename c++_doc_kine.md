@@ -308,35 +308,6 @@ FX_BOOL  FX_Robot_Kine_IK_NSP(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_
     输出：
         成功：True/1; 失败：False/0
 
-
-###    8.1 锁定第一关节的逆运动学
-FX_BOOL  FX_InvKine_Pilot_LockJ1(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
-
-    • 输入RobotSerial（参数含义参考初始化参数部分）及solve_para结构体，输出包含在solve_para中
-    • 功能：在给定目标位姿下，第一关节固定为参考角 m_Input_IK_RefJoint[0]，求解其余六个自由度。
-      不需要（也不可以）指定零空间参数，冗余自由度的分配由接口内部自动完成。
-    输入：
-        1. FX_INT32L RobotSerial：0，左臂；1，右臂
-        2. solve_para结构体：
-            Matrix4    m_Input_IK_TargetTCP：目标末端位姿矩阵：4×4齐次变换矩阵
-            Vect7      m_Input_IK_RefJoint ：各关节参考角（单位：度）。其中 m_Input_IK_RefJoint[0]
-                                           即为锁定的第一关节角；其余元素用于多解时选择最近的解。
-                                           注意：m_Input_IK_RefJoint[0] 必须与目标位姿一致
-                                           （例如取当前关节角），否则该 J1 下可能不存在解。
-            FX_INT32L  m_Input_IK_ZSPType ：无需输入（内部不使用零空间指定约束）
-    输出：
-        成功：True/1; 失败：False/0
-        输出项与 FX_Robot_Kine_IK 相同（m_Output_RetJoint、m_Output_IsOutRange、m_Output_IsDeg 等）。
-    失败情况：
-        1. 目标位姿超出机器人可达空间
-        2. 锁定的第一关节角与目标位姿不一致（该 J1 下无解）
-        3. 参考构型处零空间求解退化
-
-    • 实现说明：该位姿的解族由臂角参数唯一确定，第一关节角是臂角的连续函数；
-      接口内部通过一维扫描+二分法求 J1(臂角)=参考角的根，再以该臂角求出全部关节角，
-      并对结果做 J1 一致性及正运动学校验，保证解的正确性。
-
-
 ###    9. 计算雅可比矩阵
 FX_BOOL  FX_Robot_Kine_Jacb(FX_INT32L RobotSerial, FX_DOUBLE joints[7], FX_Jacobi* jcb)
 

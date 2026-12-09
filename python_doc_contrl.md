@@ -686,6 +686,8 @@
         :param pset: 由计算接口movLA(start_xyzabc: List[float], end_xyzabc: List[float],
               ref_joints: List[float], vel: float, acc: float,freq_hz:int,
               dimension: int = 7) -> tuple[List[List[float]], ctypes.c_void_p]计算得出
+        点集规划频率应为 50Hz，由控制器整段执行；
+        不要用上位机逐点下发替代本接口，逐点周期受系统调度和通讯抖动影响，末端可能不平滑。
         :return: bool
         """   
 

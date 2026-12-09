@@ -149,6 +149,14 @@ g++ -Wall main.cpp ../contrlSDK100343/*.cpp -I../contrlSDK100343 -o main.exe -lw
 | `showcase_offline_movl_keepj_execution.cpp` | 约束构型的离线直线执行 |
 | `showcase_online_and_offline_pln_all_function.cpp` | 在线/离线规划全功能 |
 
+> **执行方式与参数提醒**（各示例文件头部「注意事项」有详细说明）
+> - **逐点下发 vs 整段下发**：在上位机逐点下发规划点时，实际下发间隔受上位机定时精度和通讯链路状态影响，
+>   会存在调度延迟与通讯抖动，末端速度可能波动、运动不平滑。规划频率非 50 Hz 时，建议提高下发频率并保证定时精度；
+>   规划频率为 50 Hz 时，建议直接整段下发点集：C++ `OnSetPlnCart_A/B`，Python `setPln_Cart`。
+> - **阻抗模式与参数**：对路径精度要求高时优先使用位置模式（C++ `OnSetTargetState_A/B(1)`，Python `set_state(1)`）。
+>   若使用阻抗模式，示例中的 K/D 仅为参考值，需按实机负载、装配状态等特性现场调整，建议从小刚度开始逐步增大，
+>   直至满足工艺要求且运行平稳。
+
 ### 4.2 双臂
 
 | 示例 | 内容 |

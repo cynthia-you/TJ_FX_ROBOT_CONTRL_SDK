@@ -893,6 +893,10 @@ bool OnSetDragSpace_B(int dgType);
 
     pset：由KinematicsSDK的规划接口得到的点集
 
+    说明：点集规划频率应设为 50 Hz，由控制器整段执行。
+    不建议在上位机逐点调用 OnSetJointCmdPos_A/B 替代本接口：
+    逐点周期受上位机调度和通讯抖动影响，末端可能不平滑（详见 DEMO_C++/readme.md 规划示例提醒）。
+
 ### 中断规划运行，笛卡尔空间和关节空间都适用
 	bool OnStopPlnJoint_A();
 	bool OnStopPlnJoint_B();

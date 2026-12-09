@@ -155,6 +155,8 @@ C++：`dcss.m_Out[0].m_LowSpdFlag` / `m_FB_Joint_Pos`。
 | 轨迹执行结束判断不到 | `traj_state` 是 bytes，和 `b'\x00'` 比较 |
 | 执行后内存增长 | `destroy_point_set(pset)` |
 | 关节抖动 | 改用 `setPln_joint` / `movLA` 规划方式下发 |
+| 末端速度波动 / 运动不平滑 | 上位机逐点下发，受定时与通讯抖动影响 | 提高下发频率并保证定时精度；规划频率 50 Hz 时改用 `setPln_Cart` / `OnSetPlnCart_A/B` 整段下发 |
+| 阻抗模式跟随差或振荡、异响 | K/D 未按实机整定 | 现场整定 K/D，从小刚度起步；路径精度优先时改用位置模式 |
 
 ---
 
