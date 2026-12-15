@@ -33,17 +33,17 @@ typedef struct
 typedef struct
 {
 	FX_INT32 m_OutFrameSerial;		  ///* 输出帧序号   0 -  1000000 取模（控制器1ms周期累加）*///
-	FX_FLOAT m_FB_Joint_Pos[7];		  ///* 反馈关节位置 *///						
-	FX_FLOAT m_FB_Joint_Vel[7];		  ///* 反馈关节速度 *///							
-	FX_FLOAT m_FB_Joint_PosE[7];	  ///* 反馈关节位置(外编) *///						20-26
-	FX_FLOAT m_FB_Joint_Cmd[7];		  ///* 位置关节指令 *///							30-36
-	FX_FLOAT m_FB_Joint_CToq[7];	  ///* 反馈关节电流 *///						40-46
-	FX_FLOAT m_FB_Joint_SToq[7];	  ///* 反馈关节扭矩 *///							50-56
+	FX_FLOAT m_FB_Joint_Pos[7];		  ///* 反馈关节位置 *///						    												 0-6
+	FX_FLOAT m_FB_Joint_Vel[7];		  ///* 反馈关节速度 *///																			 10-16
+	FX_FLOAT m_FB_Joint_PosE[7];	  ///* 反馈关节位置(外编) *///																		 20-26
+	FX_FLOAT m_FB_Joint_Cmd[7];		  ///* 位置关节指令 *///																			 30-36
+	FX_FLOAT m_FB_Joint_CToq[7];	  ///* 反馈关节电流 *///						    												 40-46
+	FX_FLOAT m_FB_Joint_SToq[7];	  ///* 反馈关节扭矩 *///																			 50-56
 	FX_FLOAT m_FB_Joint_Them[7];	  ///* 反馈关节温度 *///
-	FX_FLOAT m_EST_Joint_Firc[7];	  ///* 反馈指定公有数据（OnSetUserSpcfData*接口指定类型）（原为关节摩檫力估计值） *///						60-66
-	FX_FLOAT m_EST_Joint_Firc_Dot[7]; ///* 反馈指定手臂数据（OnSetUserSpcfData*接口指定类型）（原为关节力扰动估计值微分） *///			70-76
-	FX_FLOAT m_EST_Joint_Force[7];	  ///* 关节力扰动估计值（轴外力） *///					80-86
-	FX_FLOAT m_EST_Cart_FN[6];		  ///* 反馈内部的状态（0~2：IMU的数据，3：PDO状态）（原为末端扰动估计值）*///							90-95
+	FX_FLOAT m_EST_Joint_Firc[7];	  ///* 反馈指定公有数据（OnSetUserSpcfData*接口指定类型）（原为关节摩檫力估计值） *///					 60-66
+	FX_FLOAT m_EST_Joint_Firc_Dot[7]; ///* 反馈指定手臂数据（OnSetUserSpcfData*接口指定类型）（原为关节力扰动估计值微分） *///			     70-76
+	FX_FLOAT m_EST_Joint_Force[7];	  ///* 关节力扰动估计值（轴外力） *///																  80-86
+	FX_FLOAT m_EST_Cart_FN[6];		  ///* 反馈内部的状态（0~2：IMU的数据，3：PDO状态）（原为末端扰动估计值）*///							 90-95
 	FX_UCHAR m_TipDI;				  ///* 末端拖动按钮是否按下 1：按下， 0：未按 *///
 	FX_UCHAR m_LowSpdFlag;			  ///* 机器人停止运动标志， 可用于判断是否运动到位 *///
 	FX_CHAR m_pad[1];                 ///* 反馈接口OnSetSendWaitResponse返回值的检查结果 *///

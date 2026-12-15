@@ -7655,33 +7655,41 @@ def preview_text_file_1():
 
                             "50-56: Left Arm Joint Sensor Torque (Nm)\n"
 
-                            "60-66: Estimated Friction Force of Left Arm\n"
+                            "60-66: Specified public data of Left Arm (type set by OnSetUserSpcfData*)"
+                            " (formerly estimated joint friction force)\n"
 
-                            "70-76: Estimated Friction Force Velocity of Left Arm\n"
+                            "70-76: Specified data of Left Arm (type set by OnSetUserSpcfData*)"
+                            " (formerly estimated joint force disturbance derivative)\n"
 
-                            "80-85: Estimated External Force of Left Arm Joint\n"
+                            "80-86: Estimated joint force disturbance of Left Arm (axis external force)\n"
 
-                            "90-95: Estimated External Force at the End of Left Arm\n\n"
+                            "90-96: Left Arm internal state feedback (0~2: IMU data, 3: PDO state)"
+                            " (formerly estimated end-effector disturbance)\n\n"
 
                             "\nRight Arm\n"
 
                             "100-106: Right Arm Joint Position\n"
 
-                            "110-116: Right Arm Joint Velocity\n" "120-126: Right arm external position\n"
+                            "110-116: Right Arm Joint Velocity\n"
 
-                            "130-136: Right arm joint command position\n"
+                            "120-126: Right Arm External Position\n"
 
-                            "140-146: Right arm joint current (per mille)\n"
+                            "130-136: Right Arm Joint Command Position\n"
 
-                            "150-156: Right arm joint sensor torque (Nm)\n"
+                            "140-146: Right Arm Joint Current (per mille)\n"
 
-                            "160-166: Estimated right arm friction force\n"
+                            "150-156: Right Arm Joint Sensor Torque (Nm)\n"
 
-                            "170-176: Estimated right arm friction force velocity\n"
+                            "160-166: Specified public data of Right Arm (type set by OnSetUserSpcfData*)"
+                            " (formerly estimated joint friction force)\n"
 
-                            "180-185: Estimated right arm joint external force\n"
+                            "170-176: Specified data of Right Arm (type set by OnSetUserSpcfData*)"
+                            " (formerly estimated joint force disturbance derivative)\n"
 
-                            "190-195: Estimated right arm distal end external force\n\n"
+                            "180-186: Estimated joint force disturbance of Right Arm (axis external force)\n"
+
+                            "190-196: Right Arm internal state feedback (0~2: IMU data, 3: PDO state)"
+                            " (formerly estimated end-effector disturbance)\n\n"
                         )
 
 def preview_text_file():
