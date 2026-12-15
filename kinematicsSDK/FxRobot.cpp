@@ -1237,35 +1237,20 @@ FX_INT32 FX_GetJ4Type_Pilot(FX_KineSPC_Pilot *SPC, FX_DOUBLE jv4)
 
 FX_BOOL FX_SolveTrange2D(FX_DOUBLE x_pan, FX_DOUBLE r1x, FX_DOUBLE r1y, FX_DOUBLE r2x, FX_DOUBLE r2y, FX_DOUBLE ret_xy[2])
 {
-	FX_DOUBLE k1 = 0.0;
-	FX_DOUBLE k2 = 0.0;
+	FX_DOUBLE det = r1x * r2y - r1y * r2x;
+	FX_DOUBLE t = 0.0;
 
-	if (FX_Fabs(r1x) < 0.00000001)
+	// The two directions are parallel: the intersection is not unique.
+	// When J4 == 0 the link lines coincide, so callers must use their
+	// analytic fallback instead of dividing by a near-zero determinant.
+	if (FX_Fabs(det) < 1.0e-9)
 	{
-		ret_xy[0] = 0;
-		k2 = r2y / r2x;
-		ret_xy[1] = -x_pan / k2;
-		return FX_TRUE;
+		return FX_FALSE;
 	}
 
-	if (FX_Fabs(r2x) < 0.00000001)
-	{
-		ret_xy[0] = x_pan;
-		k1 = r1y / r1x;
-		ret_xy[1] = x_pan / k1;
-		return FX_TRUE;
-	}
-
-	k1 = r1y / r1x;
-	k2 = r2y / r2x;
-
-	if (FX_Fabs(k1) < 0.01570731731182067575329535330991)
-	{
-		// return FX_FALSE;
-	}
-
-	ret_xy[0] = -x_pan * k2 / (k1 - k2);
-	ret_xy[1] = ret_xy[0] * k1;
+	t = x_pan * r2y / det;
+	ret_xy[0] = t * r1x;
+	ret_xy[1] = t * r1y;
 	return FX_TRUE;
 }
 
@@ -1601,7 +1586,6 @@ FX_BOOL FX_InvKine_Pilot(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 
 	FX_BOOL j4DegTag = FX_FALSE;
 	FX_BOOL J246_DEG_TAG_B = FX_FALSE;
-	FX_BOOL J4zero_Tag = FX_FALSE;
 
 	FX_INT32L result_num = 0;
 	FX_INT32L result_num_b = 0;
@@ -2020,7 +2004,7 @@ FX_BOOL FX_InvKine_Pilot(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 		FX_BOOL J567_DEG_TAG_A = FX_FALSE;
 		FX_BOOL J567_DEG_TAG_B = FX_FALSE;
 
-		if (!J4zero_Tag) /// solve A Case
+		/// solve A Case
 		{
 			Vect3 vect123_z = {0};
 			Vect3 vect123_x = {0};
@@ -2325,7 +2309,7 @@ FX_BOOL FX_InvKine_Pilot(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 			}
 		}
 
-		if (!J4zero_Tag) /// solve B Case
+		/// solve B Case
 		{
 			Vect3 vect123_z = {0};
 			Vect3 vect123_x = {0};
@@ -2374,6 +2358,8 @@ FX_BOOL FX_InvKine_Pilot(FX_INT32L RobotSerial, FX_InvKineSolvePara *solve_para)
 				/////  pt is axis_cross_eblow
 				if (FX_SolveTrange2D(ablen, v1x, v1y, v2x, v2y, pt) == FX_FALSE)
 				{
+					// J4 == 0: the two link lines coincide (parallel), so use the
+					// analytic limit instead of the degenerate line intersection.
 					pt[0] = FX_COS_DEG(SPC->Ang1) * SPC->L1;
 					pt[1] = 0; // FX_SIN_DEG(SPC->Ang2)* SPC->L2;
 				}
