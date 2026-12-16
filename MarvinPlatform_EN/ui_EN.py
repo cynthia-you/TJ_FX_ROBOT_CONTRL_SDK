@@ -4325,7 +4325,7 @@ class App:
                     axis=self.servo_axis_select_combobox_left.get()
                 if robot_id=='B':
                     axis=self.servo_axis_select_combobox_right.get()
-                robot.servo_reset(arm=robot_id,axis=axis)
+                robot.servo_reset(arm=robot_id,axis=int(axis))
             except Exception as e:
                 messagebox.showerror("Error", f"Joint soft reset error: {str(e)}")
         else:

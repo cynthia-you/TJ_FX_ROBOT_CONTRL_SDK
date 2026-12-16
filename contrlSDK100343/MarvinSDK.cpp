@@ -70,11 +70,21 @@ void OnServoReset_A(int axis)
 	{
 		printf("[ERROR] OnServoReset_A: Invalid axis number %d (valid range: 0~6)\n", axis);
 	}
-	for (long i = 0; i < 3; i++)
+	char name[30];
+    memset(name, 0, 30);
+    sprintf(name, "RESET0");
+    for (long i = 0; i < 3; i++)
+    {
+        if (CRobot::OnSetIntPara(name, 0) == 0)
+		{
+		break;
+		}
+        SLEEP(2);
+    }
+
+	if (local_log_tag == true)
 	{
-		if (CRobot::OnSetIntPara((char *)"RESETS0", axis) == 0)
-			break;
-		SLEEP(2);
+	printf("[Marvin SDK]: A arm servo reset succsess\n");
 	}
 }
 
@@ -84,11 +94,20 @@ void OnServoReset_B(int axis)
 	{
 		printf("[ERROR] OnServoReset_B: Invalid axis number %d (valid range: 0~6)\n", axis);
 	}
-	for (long i = 0; i < 3; i++)
+	char name[30];
+    memset(name, 0, 30);
+    sprintf(name, "RESET1");
+    for (long i = 0; i < 3; i++)
+    {
+        if (CRobot::OnSetIntPara(name, 0) == 0)
+		{
+		break;
+		}
+        SLEEP(2);
+    }
+	if (local_log_tag == true)
 	{
-		if (CRobot::OnSetIntPara((char *)"RESETS1", axis) == 0)
-			break;
-		SLEEP(2);
+	printf("[Marvin SDK]: B arm servo reset succsess\n");
 	}
 }
 
